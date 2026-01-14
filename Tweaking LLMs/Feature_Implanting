@@ -1,0 +1,34 @@
+from transformers import pipeline, set_seed, Gemma3ForCausalLM
+from Gemma3.Feature_Implanting.Gemma3ForCausalLM_FI import Gemma3ForCausalLM_FI
+from Gemma3ForCausalLM_ import Gemma3ForCausalLM_
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from huggingface_hub import login
+#trfrom huggingface_hub.
+from Transformer_Utils import *
+from transformers import GPT2Tokenizer, GPT2Model
+#import CPP_Experiments
+import torch
+import time
+from Utils.utils import extract_prompts
+
+token = ""      #Removed for demonstration purposes
+login(token)
+torch.set_default_device('cuda:0')
+
+model = Gemma3ForCausalLM_FI.from_pretrained("google/gemma-3-270m").to(torch.bfloat16)
+tokenizer = AutoTokenizer.from_pretrained("google/gemma-3-270m")
+
+
+print("Cringe")
+def generate(prompts):
+    model_inputs = tokenizer(prompts, return_tensors="pt", padding = True).to(model.device)
+    start = time.time()
+    generated_id = model.generate(**model_inputs, max_new_tokens=1000)
+    print("Time for all prompts: " + str(time.time() - start))
+    print("Time for each prompt: " + str((time.time() - start) / len(prompts)))
+    return tokenizer.batch_decode(generated_id)
+
+
+Gaming_prompts = extract_prompts("Gaming_prompts")
+generate(Gaming_prompts)
+print("Cringe     2")
